@@ -5,8 +5,9 @@ A collection of kernel-mode process termination tools leveraging vulnerable driv
 ## ✅ Verified Working (tested on real hardware, 12.12.2026)
 
 Kill confirmed end-to-end (victim process spawned, killed by the killer's IOCTL,
-verified dead). Final verification run: **7/7 PASS**. Copies of these killers and
-their drivers live in the ready-to-use [`working/`](working/) folder.
+verified dead). Final verification run: **10/10 PASS** (12.12.2026). Copies of
+these killers and their drivers live in the ready-to-use
+[`working/`](working/) folder.
 
 | Killer | Driver | Device | Result |
 |--------|--------|--------|--------|
@@ -17,6 +18,9 @@ their drivers live in the ready-to-use [`working/`](working/) folder.
 | `terminator_GoFly64.exe` | `GoFly64.sys` (Nanjing Siyanrui) | `\\.\GoFly` | PASS |
 | `terminator_PoisonX.exe` | `PoisonX.sys` (MS HCP, 0day vs CrowdStrike) | `\\.\{F8284233-48F4-4680-ADDD-F8284233}` | PASS |
 | `terminator_wsftprm.exe` | `wsftprm.sys` (Warsaw/Topaz, CVE-2023-52271) | `\\.\Warsaw_PM` | PASS |
+| `terminator_NSecKrnl.exe` | `NSecKrnl.sys` (ValleyRAT, CVE-2025-68947) | `\\.\NSecKrnl`, IOCTL `0x2248E0` (QWORD PID; driver always returns `STATUS_UNSUCCESSFUL` — Error 31 in the log is normal, the kill happens) | PASS ×2 |
+| `terminator_ZYArKit.exe` | `ZYArKit.sys` (V-secure 2.0) | `\\.\ZyArk`, IOCTL `0x22CEF0` (2108 B buffer) | PASS ×2 |
+| `terminator_Truesight.exe` | `Truesight.sys` (Adlice/Check Point RogueKiller) | `\\.\TrueSight`, IOCTL `0x22E044` (DWORD PID; RE: third `cmp`-branch of the dispatcher → runtime-resolved `ZwTerminateProcess`) | PASS ×2 |
 
 Quick start (admin):
 
@@ -43,7 +47,12 @@ Terminator/
 ├── working/                 # Verified-working killers + their drivers (see above)
 ├── unchecked_drivers/       # Extra LOLDrivers samples without a confirmed
 │                            #   kill primitive yet (not committed, see SKIPPED.md)
-├── dist/                    # Compiled executables (build output)
+├── dist/                    # Compiled executables (build output, git-ignored)
+├── tools/                   # drvre.js – offline driver RE checker: PE/imports,
+│   │                        #   device/port guess, kill-primitive scoring, exact
+│   │                        #   dispatch tables (sub-base + cmp chains),
+│   │                        #   runtime-resolved kill sinks, packer detection,
+│   │                        #   JSON export (--json / --batch)
 ├── tests/                   # test.ps1 – automated harness (sc create/start,
 │   │                        #   victim.exe, PASS/FAIL per variant, results.csv)
 │   ├── victim.cpp/.exe      # dedicated test victim (no windows, no shims)
@@ -335,6 +344,40 @@ dist\terminator_PoisonX.exe -proc MSASCui.exe
 ```
 
 For MonProcessControl, relocation messages appear first if not already in the expected path.
+
+## Finding the Kill IOCTL (drvre methodology)
+
+For a driver `D`, a candidate control code `c` is vulnerable iff all three
+predicates hold:
+
+```
+vulnerable(c) = openable(DACL) ∧ dispatched(c) ∧ reachesSink(c)
+```
+
+- **openable(DACL)** — the device can be opened from user mode. Empirical
+  gate: `devprobe.exe -check <name>` (the kernel performs the ACE check for
+  us). Statically visible only when the SD string is hardcoded (rare for AV).
+- **dispatched(c)** — `c` belongs to the driver's dispatch namespace: either
+  a normalized `sub reg, 0xBASE` chain (then `c = BASE + small offset`, which
+  survives even when the full constant is not present as a single immediate)
+  or a full-code `mov/cmp reg, 0xCODE` branch.
+- **reachesSink(c)** — the handler of `c` (window after the branch, plus one
+  level of local helper functions) reaches a kill sink:
+  `ZwTerminateProcess` / `NtTerminateProcess` / `PsLookupProcessByProcessId` /
+  APC injection — imported directly or runtime-resolved
+  (string → `MmGetSystemRoutineAddress` → global → `call [global]`).
+
+`node tools\drvre.js driver\<X>.sys` prints the verdict (MINIFILTER /
+RAW-DEVICE / HYBRID / NO-DEVICE), kill-primitive score, exact dispatch tables
+(`code -> handler`), runtime-resolved sinks and `candidateIoctls` ranked by
+confidence (JSON export for batch analysis: `--json` / `--batch --jsondir`).
+
+Worked example (Truesight, 12.12.2026): the kill IOCTL `0x22E044` was **not**
+in either `sub-base` chain (`0x22dc00`, `0x22e048`), but in a third
+full-code branch: `mov eax,0x22e044; je 0x1400018bc` → `0x140001690`
+(DWORD PID from buffer) → `0x140002b7c` = open → `ZwTerminateProcess(h,0)`
+→ close, all three primitives runtime-resolved. All three predicates
+verified → PASS ×2.
 
 ## Testing
 
