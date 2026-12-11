@@ -1,7 +1,7 @@
 # Terminator - build script for all variants
 # Usage: powershell -ExecutionPolicy Bypass -File build.ps1 [-Variant <name>]
 #
-# Variants: STProcessMonitorDriver | libwasys | MonProcessControl | DCRCVDrv | Alinubx
+# Variants: STProcessMonitorDriver | libwasys | MonProcessControl | DCRCVDrv | Alinubx | wsftprm | viragt64 | GoFly64 | eb | PoisonX
 
 param(
     [string]$Variant = ""
@@ -16,6 +16,11 @@ $variants = @{
     "MonProcessControl"      = "src\terminator_MonProcessControl.cpp"
     "DCRCVDrv"               = "src\terminator_DCRCVDrv.cpp"
     "Alinubx"                = "src\terminator_Alinubx.cpp"
+    "wsftprm"                = "src\terminator_wsftprm.cpp"
+    "viragt64"               = "src\terminator_viragt64.cpp"
+    "GoFly64"                = "src\terminator_GoFly64.cpp"
+    "eb"                     = "src\terminator_eb.cpp"
+    "PoisonX"                = "src\terminator_PoisonX.cpp"
 }
 
 if ($Variant -and -not $variants.ContainsKey($Variant)) {
