@@ -4,6 +4,16 @@ dist/*.exe
 *.o
 *.obj
 
+# ...but the verified-working builds are part of the deliverable
+!working/*.exe
+
+# Extra samples without a confirmed kill primitive (see SKIPPED.md)
+unchecked_drivers/
+
+# Test logs
+tests/logs/
+tests/*.exe
+
 # Editor / OS noise
 .vs/
 .vscode/
