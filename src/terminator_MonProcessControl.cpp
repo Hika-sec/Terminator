@@ -26,8 +26,8 @@ namespace {
 
     int Relocate(int argc, char** argv) {
         char src[MAX_PATH], dst[MAX_PATH], cmd[1024];
-        STARTUPINFOA si = { 0 };
-        PROCESS_INFORMATION pi = { 0 };
+        STARTUPINFOA si{};
+        PROCESS_INFORMATION pi{};
 
         GetModuleFileNameA(NULL, src, MAX_PATH);
 
