@@ -1,5 +1,5 @@
-# Build output
-dist/*.exe
+# Build output (test_*.exe builds + auth-DLL self-copies; regenerate via build.ps1 / testbuild)
+dist/
 *.exe
 *.o
 *.obj
