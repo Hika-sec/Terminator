@@ -3,11 +3,7 @@
 A collection of kernel-mode process termination tools leveraging vulnerable
 signed drivers (BYOVD) to kill protected processes from user mode.
 
-Every binary in [`bin/`](bin/) is **verified on real hardware** (12.12.2026):
-a live victim process was spawned, hit by the killer's IOCTL through its own
-driver, and confirmed dead. Nothing unverified ships here.
-
-## ✅ Verified Working (10/10 PASS)
+## Killers (bin/)
 
 | Killer | Driver | Device | Result |
 |--------|--------|--------|--------|
