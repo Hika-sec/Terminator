@@ -10,6 +10,32 @@ dist/
 # extra LOLDrivers samples pool
 unchecked_drivers/
 
+# research pool: keep only the 10 verified variants in git
+src/*
+!src/terminator.hpp
+!src/terminator_kvcore.cpp
+!src/terminator_Alinubx.cpp
+!src/terminator_DCRCVDrv.cpp
+!src/terminator_eb.cpp
+!src/terminator_GoFly64.cpp
+!src/terminator_PoisonX.cpp
+!src/terminator_wsftprm.cpp
+!src/terminator_NSecKrnl.cpp
+!src/terminator_ZYArKit.cpp
+!src/terminator_Truesight.cpp
+
+driver/*
+!driver/kvcore.sys
+!driver/Alinubx.sys
+!driver/DCRCVDrv.sys
+!driver/eb.sys
+!driver/GoFly64.sys
+!driver/PoisonX.sys
+!driver/wsftprm.sys
+!driver/NSecKrnl.sys
+!driver/ZYArKit.sys
+!driver/truesight.sys
+
 # editor / OS noise
 .vs/
 .vscode/
