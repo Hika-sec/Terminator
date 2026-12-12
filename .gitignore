@@ -1,20 +1,16 @@
-# Build output (test_*.exe builds + auth-DLL self-copies; regenerate via build.ps1 / testbuild)
+# build output
 dist/
-*.exe
 *.o
 *.obj
 
-# ...but the verified-working builds are part of the deliverable
-!working/*.exe
+# all .exe except the verified killers in bin/
+*.exe
+!bin/*.exe
 
-# Extra samples without a confirmed kill primitive (see SKIPPED.md)
+# extra LOLDrivers samples pool
 unchecked_drivers/
 
-# Test logs
-tests/logs/
-tests/*.exe
-
-# Editor / OS noise
+# editor / OS noise
 .vs/
 .vscode/
 .idea/
