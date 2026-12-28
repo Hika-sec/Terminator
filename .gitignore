@@ -10,7 +10,7 @@ dist/
 # extra LOLDrivers samples pool
 unchecked_drivers/
 
-# research pool: keep only the 10 verified variants in git
+# research pool: the 10 verified variants + the original drivers from the first commit
 src/*
 !src/terminator.hpp
 !src/terminator_kvcore.cpp
@@ -23,6 +23,9 @@ src/*
 !src/terminator_NSecKrnl.cpp
 !src/terminator_ZYArKit.cpp
 !src/terminator_Truesight.cpp
+!src/Terminator_libwasys.cpp
+!src/terminator_MonProcessControl.cpp
+!src/terminator_STProcessMonitorDriver.cpp
 
 driver/*
 !driver/kvcore.sys
@@ -35,6 +38,10 @@ driver/*
 !driver/NSecKrnl.sys
 !driver/ZYArKit.sys
 !driver/truesight.sys
+!driver/MonProcessControl.sys
+!driver/ProcessMonitorDriver.sys
+!driver/ilbwasys.sys
+!driver/STProcessMonitor.sys
 
 # editor / OS noise
 .vs/
